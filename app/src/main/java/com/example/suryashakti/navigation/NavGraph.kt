@@ -1,8 +1,11 @@
 package com.example.suryashakti.navigation
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.navigation.compose.*
 import com.example.suryashakti.ui.screens.DashboardScreen
 import com.example.suryashakti.ui.screens.InputScreen
+import com.example.suryashakti.ui.screens.LoginScreen
+import com.example.suryashakti.ui.screens.Report30DaysScreen
 import com.example.suryashakti.ui.screens.ReportScreen
 import com.example.suryashakti.viewmodel.EnergyViewModel
 
@@ -11,45 +14,84 @@ fun NavGraph(
     viewModel: EnergyViewModel
 ) {
 
-    var screen by remember {
-        mutableStateOf("dashboard")
-    }
+    val navController = rememberNavController()
 
-    when (screen) {
+    NavHost(
+        navController = navController,
 
-        "dashboard" -> {
+        // START PAGE
+        startDestination = "login"
+    ) {
+
+        composable("login") {
+
+            LoginScreen(
+
+                onLoginSuccess = {
+
+                    navController.navigate("dashboard")
+                }
+            )
+        }
+
+        composable("dashboard") {
 
             DashboardScreen(
+
                 viewModel = viewModel,
 
                 onNavigateToInput = {
-                    screen = "input"
+
+                    navController.navigate("input")
                 },
 
                 onNavigateToReport = {
-                    screen = "report"
+
+                    navController.navigate("report")
+                },
+
+                onNavigateTo30DayReport = {
+
+                    navController.navigate("30day")
                 }
             )
         }
 
-        "input" -> {
+        composable("input") {
 
             InputScreen(
+
                 viewModel = viewModel,
 
                 onBack = {
-                    screen = "dashboard"
+
+                    navController.popBackStack()
                 }
             )
         }
 
-        "report" -> {
+        composable("report") {
 
             ReportScreen(
+
                 viewModel = viewModel,
 
                 onBack = {
-                    screen = "dashboard"
+
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable("30day") {
+
+            Report30DaysScreen(
+
+                viewModel = viewModel,
+
+                onBack = {
+
+                    navController.popBackStack()
                 }
             )
         }

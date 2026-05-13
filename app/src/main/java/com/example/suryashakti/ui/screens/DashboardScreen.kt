@@ -2,6 +2,10 @@ package com.example.suryashakti.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,7 +22,8 @@ import com.example.suryashakti.viewmodel.EnergyViewModel
 fun DashboardScreen(
     viewModel: EnergyViewModel,
     onNavigateToInput: () -> Unit,
-    onNavigateToReport: () -> Unit
+    onNavigateToReport: () -> Unit,
+    onNavigateTo30DayReport: () -> Unit
 ) {
 
     val logs by viewModel.logs.collectAsState()
@@ -32,18 +37,58 @@ fun DashboardScreen(
             latestLog.generation / latestLog.consumption
         else 0f
 
+    var suggestion = "No data available"
+
+    if (latestLog != null) {
+
+        suggestion =
+            when {
+
+                latestLog.generation >= 8f -> {
+                    "☀ High solar generation detected. Ideal time for heavy appliances."
+                }
+
+                latestLog.generation >= 5f -> {
+                    "⚡ Moderate solar production. Good time for regular appliance usage."
+                }
+
+                else -> {
+                    "🌧 Low solar generation. Try reducing heavy power usage."
+                }
+            }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
 
-        Text(
-            text = "SURYA-SHAKTI",
-            color = Color.Yellow,
-            fontSize = 28.sp
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            IconButton(
+                onClick = { }
+            ) {
+
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Yellow
+                )
+            }
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            Text(
+                text = "SURYA-SHAKTI",
+                color = Color.Yellow,
+                fontSize = 28.sp
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -55,7 +100,7 @@ fun DashboardScreen(
         ) {
 
             Text(
-                text = "System running optimally. Solar efficiency is healthy.",
+                text = suggestion,
                 color = Color.White,
                 modifier = Modifier.padding(16.dp)
             )
@@ -159,7 +204,7 @@ fun DashboardScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Button(
             onClick = {
@@ -179,14 +224,40 @@ fun DashboardScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedButton(
+        Button(
             onClick = {
                 onNavigateToReport()
             },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF1A1A1A)
+            ),
             modifier = Modifier.fillMaxWidth()
         ) {
 
-            Text("VIEW WEEKLY PERFORMANCE")
+            Text(
+                text = "VIEW WEEKLY PERFORMANCE",
+                color = Color.Yellow
+            )
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                onNavigateTo30DayReport()
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF1A1A1A)
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+
+            Text(
+                text = "VIEW 30-DAY REPORT",
+                color = Color.Yellow
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
     }
 }

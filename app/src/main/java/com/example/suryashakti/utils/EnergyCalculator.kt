@@ -2,8 +2,7 @@ package com.example.suryashakti.utils
 
 object EnergyCalculator {
 
-    private const val PRICE_PER_UNIT = 8f
-
+    private const val UNIT_RATE = 8f
     private const val EXPORT_RATE = 5f
 
     fun calculateSavings(
@@ -11,7 +10,14 @@ object EnergyCalculator {
         consumption: Float
     ): Float {
 
-        return consumption * PRICE_PER_UNIT
+        val savingsUnits =
+            if (generation > consumption) {
+                generation - consumption
+            } else {
+                0f
+            }
+
+        return savingsUnits * UNIT_RATE
     }
 
     fun calculateExportEnergy(
@@ -41,5 +47,22 @@ object EnergyCalculator {
             )
 
         return exportedUnits * EXPORT_RATE
+    }
+
+    fun getPeakSuggestion(
+        generation: Float
+    ): String {
+
+        return when {
+
+            generation >= 8f ->
+                "☀ High Sun: Ideal time for heavy appliances"
+
+            generation >= 5f ->
+                "⚡ Moderate Solar Output"
+
+            else ->
+                "⚠ Low Solar Output: Avoid heavy appliances"
+        }
     }
 }

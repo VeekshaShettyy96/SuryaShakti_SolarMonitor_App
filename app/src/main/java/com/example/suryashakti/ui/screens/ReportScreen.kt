@@ -5,14 +5,18 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.suryashakti.data.local.EnergyLogEntity
 import com.example.suryashakti.viewmodel.EnergyViewModel
 
 @Composable
@@ -31,11 +35,31 @@ fun ReportScreen(
             .padding(16.dp)
     ) {
 
-        Text(
-            text = "WEEKLY PERFORMANCE",
-            color = Color.Yellow,
-            fontSize = 26.sp
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            IconButton(
+                onClick = {
+                    onBack()
+                }
+            ) {
+
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Yellow
+                )
+            }
+
+            Spacer(modifier = Modifier.width(6.dp))
+
+            Text(
+                text = "WEEKLY PERFORMANCE",
+                color = Color.Yellow,
+                fontSize = 26.sp
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -50,35 +74,47 @@ fun ReportScreen(
                 modifier = Modifier.padding(16.dp)
             ) {
 
-                logs.take(7).forEach { log ->
+                Text(
+                    text = "Solar Generation Graph",
+                    color = Color.White,
+                    fontSize = 18.sp
+                )
 
-                    Text(
-                        text = log.date,
-                        color = Color.White
-                    )
+                Spacer(modifier = Modifier.height(20.dp))
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.Bottom
+                ) {
 
-                    LinearProgressIndicator(
-                        progress = {
-                            (log.generation / 10f)
-                                .coerceIn(0f, 1f)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(14.dp),
-                        color = Color.Yellow,
-                        trackColor = Color.DarkGray
-                    )
+                    logs.take(7).forEach { log ->
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                        val barHeight = (log.generation * 12).dp
 
-                    Text(
-                        text = "Generated: ${log.generation} kWh",
-                        color = Color.Green
-                    )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                            Box(
+                                modifier = Modifier
+                                    .width(32.dp)
+                                    .height(barHeight)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color.Yellow)
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = log.date.take(5),
+                                color = Color.White,
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -93,75 +129,68 @@ fun ReportScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        logs.forEach { log ->
+        LazyColumn(
+            modifier = Modifier.height(400.dp)
+        ) {
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF1A1A1A)
-                )
-            ) {
+            items(logs) { log ->
 
-                Column(
-                    modifier = Modifier.padding(16.dp)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF1A1A1A)
+                    )
                 ) {
 
-                    Text(
-                        text = "Date: ${log.date}",
-                        color = Color.White
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = "Generated: ${log.generation} kWh",
-                        color = Color.Green
-                    )
-
-                    Text(
-                        text = "Consumed: ${log.consumption} kWh",
-                        color = Color.Red
-                    )
-
-                    Text(
-                        text = "Weather: ${log.weather}",
-                        color = Color.Yellow
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Button(
-                        onClick = {
-                            viewModel.deleteLog(log)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Red
-                        )
+                    Column(
+                        modifier = Modifier.padding(16.dp)
                     ) {
 
                         Text(
-                            text = "DELETE",
+                            text = "Date: ${log.date}",
                             color = Color.White
                         )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = "Generated: ${log.generation} kWh",
+                            color = Color.Yellow
+                        )
+
+                        Text(
+                            text = "Consumed: ${log.consumption} kWh",
+                            color = Color.Yellow
+                        )
+
+                        Text(
+                            text = "Weather: ${log.weather}",
+                            color = Color.Yellow
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.deleteLog(log)
+                            },
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color.Yellow
+                            )
+                        ) {
+
+                            Text(
+                                text = "Delete",
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
-        Button(
-            onClick = {
-                onBack()
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-
-            Text("BACK")
-        }
-
-        Spacer(modifier = Modifier.height(30.dp))
     }
 }

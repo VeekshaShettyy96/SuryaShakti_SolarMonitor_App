@@ -1,13 +1,21 @@
 package com.example.suryashakti.ui.screens
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.suryashakti.viewmodel.EnergyViewModel
+import java.util.Calendar
 
 @Composable
 fun InputScreen(
@@ -20,9 +28,7 @@ fun InputScreen(
     var used by remember { mutableStateOf("") }
     var weather by remember { mutableStateOf("Sunny") }
 
-    var errorMessage by remember {
-        mutableStateOf("")
-    }
+    val context = LocalContext.current
 
     val weatherOptions = listOf(
         "Sunny",
@@ -35,92 +41,171 @@ fun InputScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
 
-        Text(
-            text = "LOG ENERGY DATA",
-            color = Color.Yellow
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
-        Spacer(modifier = Modifier.height(16.dp))
+            IconButton(
+                onClick = {
+                    onBack()
+                }
+            ) {
 
-        OutlinedTextField(
-            value = date,
-            onValueChange = {
-                date = it
-            },
-            label = {
-                Text("Date")
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Yellow
+                )
+            }
 
-        Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
-        OutlinedTextField(
-            value = generated,
-            onValueChange = {
-                generated = it
-            },
-            label = {
-                Text("Energy Generated")
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        OutlinedTextField(
-            value = used,
-            onValueChange = {
-                used = it
-            },
-            label = {
-                Text("Energy Consumed")
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
+            Text(
+                text = "LOG ENERGY DATA",
+                color = Color.Yellow,
+                style = MaterialTheme.typography.headlineSmall
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        OutlinedTextField(
+            value = date,
+            onValueChange = { },
+            readOnly = true,
+
+            label = {
+                Text("Select Date")
+            },
+
+            trailingIcon = {
+
+                IconButton(
+                    onClick = {
+
+                        val calendar =
+                            Calendar.getInstance()
+
+                        DatePickerDialog(
+                            context,
+
+                            { _, year, month, dayOfMonth ->
+
+                                date =
+                                    "$dayOfMonth/${month + 1}/$year"
+                            },
+
+                            calendar.get(Calendar.YEAR),
+                            calendar.get(Calendar.MONTH),
+                            calendar.get(Calendar.DAY_OF_MONTH)
+
+                        ).show()
+                    }
+                ) {
+
+                    Text("📅")
+                }
+            },
+
+            modifier = Modifier.fillMaxWidth(),
+
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Yellow,
+                unfocusedBorderColor = Color.Yellow,
+                focusedLabelColor = Color.Yellow,
+                unfocusedLabelColor = Color.Yellow,
+                cursorColor = Color.Yellow,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            )
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        OutlinedTextField(
+            value = generated,
+            onValueChange = { generated = it },
+
+            label = {
+                Text("Energy Generated (kWh)")
+            },
+
+            modifier = Modifier.fillMaxWidth(),
+
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Yellow,
+                unfocusedBorderColor = Color.Yellow,
+                focusedLabelColor = Color.Yellow,
+                unfocusedLabelColor = Color.Yellow,
+                cursorColor = Color.Yellow,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            )
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        OutlinedTextField(
+            value = used,
+            onValueChange = { used = it },
+
+            label = {
+                Text("Energy Consumed (kWh)")
+            },
+
+            modifier = Modifier.fillMaxWidth(),
+
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Yellow,
+                unfocusedBorderColor = Color.Yellow,
+                focusedLabelColor = Color.Yellow,
+                unfocusedLabelColor = Color.Yellow,
+                cursorColor = Color.Yellow,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            )
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
         Text(
-            text = "Weather",
-            color = Color.White
+            text = "Select Weather",
+            color = Color.Yellow,
+            style = MaterialTheme.typography.titleMedium
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        weatherOptions.forEach {
+        weatherOptions.forEach { option ->
 
-            Row {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
 
                 RadioButton(
-                    selected = weather == it,
+                    selected = weather == option,
                     onClick = {
-                        weather = it
-                    }
+                        weather = option
+                    },
+
+                    colors = RadioButtonDefaults.colors(
+                        selectedColor = Color.Yellow
+                    )
                 )
 
                 Text(
-                    text = it,
+                    text = option,
                     color = Color.White,
                     modifier = Modifier.padding(top = 12.dp)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        if (errorMessage.isNotEmpty()) {
-
-            Text(
-                text = errorMessage,
-                color = Color.Red
-            )
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Button(
             onClick = {
@@ -130,10 +215,6 @@ fun InputScreen(
                     generated.isEmpty() ||
                     used.isEmpty()
                 ) {
-
-                    errorMessage =
-                        "Please fill all fields properly."
-
                     return@Button
                 }
 
@@ -152,10 +233,14 @@ fun InputScreen(
 
                 onBack()
             },
+
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Yellow
             ),
-            modifier = Modifier.fillMaxWidth()
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
         ) {
 
             Text(
@@ -164,12 +249,12 @@ fun InputScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedButton(
             onClick = {
 
-                when(weather) {
+                when (weather) {
 
                     "Sunny" -> {
                         generated = "10"
@@ -192,22 +277,19 @@ fun InputScreen(
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color.Yellow
+            )
         ) {
 
             Text("SIMULATE")
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        OutlinedButton(
-            onClick = {
-                onBack()
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-
-            Text("BACK")
-        }
+        Spacer(modifier = Modifier.height(30.dp))
     }
 }
